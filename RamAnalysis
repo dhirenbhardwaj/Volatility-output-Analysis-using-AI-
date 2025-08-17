@@ -1,0 +1,38 @@
+from pathlib import Path
+import google.generativeai as genai
+import os
+
+# Configure the API key from an environment variable
+genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
+
+
+# 2) Use the real absolute path to your pslist.txt
+FILE_PATH = Path(r"C:\Users\dhire\Downloads\volatility_extended_outputs\pslist.txt")
+
+def load_plugin_output(FILE_PATH):
+    with open(FILE_PATH, 'r') as file:
+        return file.read()
+
+def ask_gemini(prompt_text: str) -> str:
+    # Use a specific Gemini model for the task
+    model = genai.GenerativeModel('gemini-1.5-flash')
+
+    # The prompt structure is slightly different for the Gemini API
+    response = model.generate_content(prompt_text)
+
+    return response.text
+
+# Load pslist output
+pslist_output = load_plugin_output(FILE_PATH)
+
+# Create a question for GPT
+prompt = f"""Analyze the following Volatility pslist output for anomalies. 
+Identify suspicious processes, parent-child mismatches, or hidden indicators. Suggest next steps.
+
+Output:
+{pslist_output}
+"""
+
+# Get GPT response
+summary = ask_gpt(prompt)
+print(summary)
